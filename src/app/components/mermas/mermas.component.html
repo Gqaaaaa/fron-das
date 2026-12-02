@@ -1,0 +1,209 @@
+<div class="mermas-page">
+    <header class="page-header">
+        <div>
+            <h2>Módulo de Mermas e Inventario</h2>
+            <p class="subtitle">
+                {{ esAdmin
+                ? 'Consulta el stock disponible, registra reposiciones o mermas y revisa el historial de movimientos.'
+                : 'Consulta el stock disponible, registra pérdidas/mermas de insumos y revisa el historial.' }}
+            </p>
+        </div>
+        <button type="button" class="btn btn-secondary" (click)="cargarInsumos()" [disabled]="cargandoInsumos">
+            {{ cargandoInsumos ? 'Actualizando...' : 'Actualizar stock' }}
+        </button>
+    </header>
+
+    <div *ngIf="mensajeError" class="alert alert-error" role="alert">
+        {{ mensajeError }}
+    </div>
+
+    <div *ngIf="mensajeExito" class="alert alert-success" role="status">
+        {{ mensajeExito }}
+    </div>
+
+    <div class="mermas-grid">
+        <!-- Listado de insumos -->
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Insumos Activos</h3>
+                <span class="counter">{{ insumos.length }} registrados</span>
+            </div>
+
+            <p *ngIf="cargandoInsumos" class="empty-msg">Cargando insumos...</p>
+
+            <div *ngIf="!cargandoInsumos && insumos.length > 0" class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Insumo</th>
+                            <th>Stock Actual</th>
+                            <th>Stock Mínimo</th>
+                            <th>Estado</th>
+                            <th *ngIf="puedeGestionarMermas">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let insumo of insumos"
+                            [class.row-selected]="insumoSeleccionado?.idInsumo === insumo.idInsumo"
+                            [class.row-bajo]="esStockBajo(insumo)">
+                            <td class="col-nombre">{{ insumo.nombre }}</td>
+                            <td>
+                                <strong>{{ insumo.stockActual }}</strong>
+                                <span class="unidad">{{ insumo.unidadMedida }}</span>
+                            </td>
+                            <td>
+                                {{ insumo.stockMinimo }}
+                                <span class="unidad">{{ insumo.unidadMedida }}</span>
+                            </td>
+                            <td>
+                                <span class="badge" [class.badge-danger]="esStockBajo(insumo)"
+                                    [class.badge-ok]="!esStockBajo(insumo)">
+                                    {{ esStockBajo(insumo) ? 'Stock bajo' : 'Disponible' }}
+                                </span>
+                            </td>
+                            <td *ngIf="puedeGestionarMermas">
+                                <button type="button" class="btn btn-sm btn-outline"
+                                    (click)="seleccionarInsumo(insumo)">
+                                    {{ insumoSeleccionado?.idInsumo === insumo.idInsumo ? 'Seleccionado' : 'Gestionar'
+                                    }}
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p *ngIf="!cargandoInsumos && insumos.length === 0" class="empty-msg">
+                No hay insumos activos en el inventario.
+            </p>
+        </section>
+
+        <!-- Panel de entrada, merma e historial (ADMIN y COCINA) -->
+        <section class="panel" *ngIf="puedeGestionarMermas">
+            <div class="panel-header">
+                <h3>Gestión y Movimientos</h3>
+            </div>
+
+            <p *ngIf="!insumoSeleccionado" class="empty-msg">
+                {{ esAdmin
+                ? 'Selecciona un insumo de la tabla para registrar entradas, mermas o ver su historial.'
+                : 'Selecciona un insumo de la tabla para registrar una merma o ver su historial.' }}
+            </p>
+
+            <div *ngIf="insumoSeleccionado" class="detalle-insumo">
+                <div class="insumo-resumen">
+                    <div>
+                        <span class="label">Insumo seleccionado</span>
+                        <strong class="insumo-titulo">{{ insumoSeleccionado.nombre }}</strong>
+                    </div>
+                    <div class="stock-pill">
+                        Stock actual: <strong>{{ insumoSeleccionado.stockActual }} {{ insumoSeleccionado.unidadMedida
+                            }}</strong>
+                    </div>
+                </div>
+
+                <!-- Registrar Entrada (solo ADMIN) -->
+                <div *ngIf="esAdmin" class="bloque-accion">
+                    <h4 class="bloque-titulo">Reposición de Stock (Entrada)</h4>
+                    <form (ngSubmit)="registrarEntrada()" class="form-entrada">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cantidadEntrada">Cantidad a ingresar ({{ insumoSeleccionado.unidadMedida
+                                    }})</label>
+                                <input id="cantidadEntrada" name="cantidadEntrada" type="number" step="0.01" min="0.01"
+                                    placeholder="0.00" [(ngModel)]="cantidadEntrada" required />
+                            </div>
+
+                            <div class="form-group flex-grow">
+                                <label for="motivoEntrada">Motivo / Observación</label>
+                                <input id="motivoEntrada" name="motivoEntrada" type="text"
+                                    placeholder="Ej. Reposición de almacén o ajuste" [(ngModel)]="motivoEntrada" />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" [disabled]="guardandoEntrada">
+                            {{ guardandoEntrada ? 'Registrando...' : 'Registrar Entrada' }}
+                        </button>
+                    </form>
+                </div>
+
+                <hr *ngIf="esAdmin" class="divider" />
+
+                <!-- Registrar Merma (ADMIN y COCINA) -->
+                <div class="bloque-accion">
+                    <h4 class="bloque-titulo">Registrar Merma / Pérdida</h4>
+                    <form (ngSubmit)="registrarMerma()" class="form-entrada">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cantidadMerma">Cantidad perdida ({{ insumoSeleccionado.unidadMedida
+                                    }})</label>
+                                <input id="cantidadMerma" name="cantidadMerma" type="number" step="0.01" min="0.01"
+                                    placeholder="0.00" [(ngModel)]="cantidadMerma" required />
+                            </div>
+
+                            <div class="form-group flex-grow">
+                                <label for="motivoMerma">Motivo de la merma</label>
+                                <input id="motivoMerma" name="motivoMerma" type="text"
+                                    placeholder="Ej. Plato quemado, caída en cocina o mal estado"
+                                    [(ngModel)]="motivoMerma" />
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-merma" [disabled]="guardandoMerma">
+                            {{ guardandoMerma ? 'Registrando merma...' : 'Registrar Merma' }}
+                        </button>
+                    </form>
+                </div>
+
+                <hr class="divider" />
+
+                <div class="panel-header subheader">
+                    <h4>Historial de Movimientos</h4>
+                    <button type="button" class="btn btn-sm btn-secondary"
+                        (click)="cargarMovimientos(insumoSeleccionado.idInsumo)" [disabled]="cargandoMovimientos">
+                        Refrescar
+                    </button>
+                </div>
+
+                <p *ngIf="cargandoMovimientos" class="empty-msg">Cargando historial...</p>
+
+                <div *ngIf="!cargandoMovimientos && movimientos.length > 0" class="table-responsive">
+                    <table class="data-table compact">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Cant.</th>
+                                <th>Anterior</th>
+                                <th>Nuevo</th>
+                                <th>Usuario</th>
+                                <th>Motivo</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let mov of movimientos">
+                                <td>
+                                    <span class="badge" [class.badge-entrada]="mov.tipoMovimiento === 'ENTRADA'"
+                                        [class.badge-salida]="mov.tipoMovimiento === 'SALIDA'"
+                                        [class.badge-danger]="mov.tipoMovimiento === 'MERMA'">
+                                        {{ mov.tipoMovimiento }}
+                                    </span>
+                                </td>
+                                <td><strong>{{ mov.cantidad }}</strong></td>
+                                <td>{{ mov.stockAnterior }}</td>
+                                <td>{{ mov.stockNuevo }}</td>
+                                <td>{{ mov.usuario }}</td>
+                                <td class="col-motivo" [title]="mov.motivo">{{ mov.motivo }}</td>
+                                <td>{{ mov.fechaMovimiento | date:'dd/MM/yyyy HH:mm' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p *ngIf="!cargandoMovimientos && movimientos.length === 0" class="empty-msg">
+                    No hay movimientos registrados para este insumo.
+                </p>
+            </div>
+        </section>
+    </div>
+</div>

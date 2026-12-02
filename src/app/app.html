@@ -1,0 +1,12 @@
+@if (isLoginRoute) {
+<!-- Vista del Login limpia -->
+<router-outlet></router-outlet>
+} @else {
+<!-- Layout principal con Sidebar para Administrador y Mozos -->
+<div class="app-layout">
+    <app-sidebar class="sidebar-container"></app-sidebar>
+    <main class="main-content">
+        <router-outlet></router-outlet>
+    </main>
+</div>
+}

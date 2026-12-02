@@ -1,0 +1,134 @@
+<div class="predicciones-page">
+    <header class="page-header">
+        <div>
+            <h2>Módulo de Predicción de Demanda (IA)</h2>
+            <p class="subtitle">
+                Proyecta la demanda estimada de platos mediante Machine Learning según fecha, reservas y eventos locales.
+            </p>
+        </div>
+
+        <div class="header-actions">
+            <button type="button" class="btn"
+                [class.btn-primary]="modo === 'carta'"
+                [class.btn-secondary]="modo !== 'carta'"
+                (click)="cambiarModo('carta')">
+                Toda la carta
+            </button>
+            <button type="button" class="btn"
+                [class.btn-primary]="modo === 'individual'"
+                [class.btn-secondary]="modo !== 'individual'"
+                (click)="cambiarModo('individual')">
+                Plato específico
+            </button>
+        </div>
+    </header>
+
+    <div *ngIf="mensajeError" class="alert alert-error" role="alert">
+        {{ mensajeError }}
+    </div>
+
+    <div class="predicciones-grid">
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Parámetros de Proyección</h3>
+            </div>
+
+            <form (ngSubmit)="consultarIA()" class="form-prediccion">
+                <div class="form-group" *ngIf="modo === 'individual'">
+                    <label for="producto">Seleccionar plato</label>
+                    <select id="producto" name="producto" [(ngModel)]="formulario.producto" required>
+                        <option *ngFor="let plato of platosDisponibles" [value]="plato">
+                            {{ plato }}
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="fecha">Fecha a proyectar</label>
+                    <input id="fecha" name="fecha" type="date"
+                        [(ngModel)]="formulario.fecha" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="reservas">Reservas previas</label>
+                    <input id="reservas" name="reservas" type="number" min="0"
+                        placeholder="0"
+                        [(ngModel)]="formulario.reservas_previas" required />
+                </div>
+
+                <div class="checks-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="esFestivo" [(ngModel)]="formulario.es_festivo" />
+                        <span>¿Es día festivo?</span>
+                    </label>
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="eventoLocal" [(ngModel)]="formulario.evento_local" />
+                        <span>¿Hay evento local?</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" [disabled]="cargando">
+                    {{ cargando ? 'Calculando proyección...' : 'Calcular Demanda' }}
+                </button>
+            </form>
+
+            <div *ngIf="resultados.length > 0" class="resumen-box">
+                <hr class="divider" />
+                <div class="stock-pill">
+                    Total estimado: <strong>{{ totalPlatosEstimados }} platos</strong>
+                </div>
+                <div class="stock-pill" *ngIf="platoEstrella && resultados.length > 1">
+                    Mayor demanda: <strong>{{ platoEstrella.producto }} ({{ platoEstrella.cantidad_estimada }})</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h3>Resultados de la Predicción</h3>
+                <span class="counter" *ngIf="resultados.length > 0">
+                    {{ resultados.length }} {{ resultados.length === 1 ? 'plato' : 'platos' }}
+                </span>
+            </div>
+
+            <p *ngIf="cargando" class="empty-msg">Consultando modelo predictivo...</p>
+
+            <p *ngIf="!cargando && resultados.length === 0" class="empty-msg">
+                Configura los parámetros a la izquierda y presiona "Calcular Demanda" para generar la proyección.
+            </p>
+
+            <div *ngIf="!cargando && resultados.length > 0" class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Producto / Plato</th>
+                            <th>Fecha</th>
+                            <th>Día</th>
+                            <th>Demanda Estimada</th>
+                            <th>Prioridad Cocina</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of resultados" [class.row-destacada]="esDemandaAlta(item.cantidad_estimada)">
+                            <td class="col-nombre">{{ item.producto }}</td>
+                            <td>{{ item.fecha }}</td>
+                            <td>{{ diasNombre[item.dia_semana] }}</td>
+                            <td>
+                                <strong>{{ item.cantidad_estimada }}</strong>
+                                <span class="unidad">platos</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                    [class.badge-danger]="esDemandaAlta(item.cantidad_estimada)"
+                                    [class.badge-ok]="!esDemandaAlta(item.cantidad_estimada)">
+                                    {{ esDemandaAlta(item.cantidad_estimada) ? 'Alta demanda' : 'Normal' }}
+                                </span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>

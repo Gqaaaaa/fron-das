@@ -1,0 +1,224 @@
+.reporte-container {
+    padding: 1.5rem;
+    color: #1e293b;
+}
+
+.reporte-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1.75rem;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.reporte-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.reporte-titulo {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #b91c1c;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.reporte-subtitulo {
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+    color: #64748b;
+}
+
+.controles-barra {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.filtro-fecha {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 210px;
+}
+
+.filtro-fecha label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.filtro-fecha input[type="date"] {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    color: #0f172a;
+    background-color: #f8fafc;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.filtro-fecha input[type="date"]:focus {
+    outline: none;
+    background-color: #ffffff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.btn-csv {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.58rem 1rem;
+    border-radius: 8px;
+    border: 1px solid #16a34a;
+    background-color: #16a34a;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.btn-csv:hover:not(:disabled) {
+    background-color: #15803d;
+    border-color: #15803d;
+    transform: translateY(-1px);
+}
+
+.btn-csv:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Tarjeta KPI de Total Recaudado */
+.kpi-total-card {
+    max-width: 380px;
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.75rem;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.22);
+}
+
+.kpi-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.9;
+    margin-bottom: 0.35rem;
+}
+
+.kpi-monto {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+/* Tabla de Detalle */
+.seccion-detalle-titulo {
+    margin: 0 0 0.85rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.tabla-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.tabla-comandas {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.tabla-comandas thead th {
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.8rem 1rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.tabla-comandas thead th:last-child,
+.tabla-comandas tbody td:last-child {
+    text-align: right;
+}
+
+.tabla-comandas tbody td {
+    padding: 0.78rem 1rem;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.tabla-comandas tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tabla-comandas tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.col-id {
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.col-total {
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+}
+
+.badge-estado {
+    display: inline-block;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.badge-pagado {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.badge-preparacion {
+    background-color: #e0f2fe;
+    color: #075985;
+}
+
+.badge-pendiente {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.mensaje-vacio {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: #64748b;
+    font-size: 0.92rem;
+}

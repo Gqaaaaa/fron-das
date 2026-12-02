@@ -1,0 +1,76 @@
+<div class="reporte-container">
+    <div class="reporte-card">
+        <header class="reporte-header">
+            <div>
+                <h2 class="reporte-titulo">📊 Reporte de Ventas Diarias</h2>
+            </div>
+
+            <button type="button" class="btn-csv" (click)="exportarCsv()"
+                [disabled]="cargando || !reporteData?.detalleComandas?.length">
+                ⬇ Exportar CSV
+            </button>
+        </header>
+
+        <!-- Filtro por Fecha -->
+        <div class="controles-barra">
+            <div class="filtro-fecha">
+                <label for="fecha">Seleccionar Fecha:</label>
+                <input type="date" id="fecha" [(ngModel)]="fechaSeleccionada" (change)="consultarReporte()">
+            </div>
+        </div>
+
+        <!-- Mensaje de Error -->
+        <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+            {{ errorMessage }}
+        </div>
+
+        <p *ngIf="cargando" class="mensaje-vacio">Cargando reporte...</p>
+
+        <!-- Resultados del Reporte -->
+        <div *ngIf="reporteData && !cargando">
+            <!-- Tarjeta KPI de Total Recaudado -->
+            <div class="kpi-total-card">
+                <div class="kpi-label">Total Recaudado en el Día</div>
+                <div class="kpi-monto">S/. {{ reporteData.totalVentas | number:'1.2-2' }}</div>
+            </div>
+
+            <!-- Tabla de Detalle de Comandas -->
+            <h4 class="seccion-detalle-titulo">Detalle de Comandas</h4>
+            <div class="tabla-wrapper">
+                <table class="tabla-comandas">
+                    <thead>
+                        <tr>
+                            <th>ID Comanda</th>
+                            <th>Mesa</th>
+                            <th>Estado</th>
+                            <th>Fecha y Hora</th>
+                            <th>Total (S/.)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let comanda of reporteData.detalleComandas">
+                            <td class="col-id">#{{ comanda.idComanda }}</td>
+                            <td>Mesa {{ comanda.idMesa }}</td>
+                            <td>
+                                <span class="badge-estado" [ngClass]="{
+                                    'badge-pagado': comanda.estadoComanda === 'PAGADO' || comanda.estadoComanda === 'PAGADA',
+                                    'badge-preparacion': comanda.estadoComanda === 'EN_PREPARACION',
+                                    'badge-pendiente': comanda.estadoComanda === 'PENDIENTE'
+                                }">
+                                    {{ comanda.estadoComanda }}
+                                </span>
+                            </td>
+                            <td>{{ comanda.fechaCreacion | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+                            <td class="col-total">S/. {{ comanda.totalComanda | number:'1.2-2' }}</td>
+                        </tr>
+                        <tr *ngIf="!reporteData.detalleComandas || reporteData.detalleComandas.length === 0">
+                            <td colspan="5" class="mensaje-vacio">
+                                No se registraron ventas para esta fecha.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

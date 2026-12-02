@@ -1,0 +1,60 @@
+<aside class="sidebar-container" aria-label="Navegación principal">
+    <div class="sidebar-header">
+        <div class="brand-badge">POS SYSTEM</div>
+        <h3>CHILI'S POS</h3>
+        <span class="user-role">Rol: {{ rolUsuario || 'Usuario' }}</span>
+    </div>
+
+    <div class="sidebar-section-label">Menú Principal</div>
+
+    <ul class="sidebar-nav">
+        @if (esAdmin) {
+        <li>
+            <a routerLink="/salon" routerLinkActive="active">
+                <i class="bi bi-shop"></i>
+                <span>Gestión de Salón</span>
+            </a>
+        </li>
+        <li>
+            <a routerLink="/cocina" routerLinkActive="active">
+                <i class="bi bi-fire"></i>
+                <span>KDS Cocina</span>
+            </a>
+        </li>
+        }
+
+        @if (puedeVerReportes) {
+        <li>
+            <a routerLink="/reportes-ventas" routerLinkActive="active">
+                <i class="bi bi-bar-chart-fill"></i>
+                <span>Reporte de Ventas</span>
+            </a>
+        </li>
+        }
+
+        @if (puedeVerMermas) {
+        <li>
+            <a routerLink="/mermas" routerLinkActive="active">
+                <i class="bi bi-box-seam"></i>
+                <span>Mermas e Inventario</span>
+            </a>
+        </li>
+        }
+
+        @if (esAdmin) {
+        <li>
+            <a routerLink="/predicciones" routerLinkActive="active">
+                <i class="bi bi-cpu"></i>
+                <span>Prediccion(ia)</span>
+            </a>
+        </li>
+        }
+    </ul>
+
+    <div class="sidebar-footer" [ngClass]="{'mt-auto-full': !esAdmin && !puedeVerReportes && !puedeVerMermas}">
+        <button type="button" class="btn-logout" (click)="cerrarSesion()">
+            <i class="bi bi-box-arrow-right"></i>
+            <span>Cerrar Sesión</span>
+        </button>
+    </div>
+</aside>

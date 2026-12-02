@@ -22,7 +22,7 @@ export interface PrediccionResponse {
 })
 export class PrediccionService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/api/predicciones';
+  private apiUrl = 'https://das-backend-poss.onrender.com/api/predicciones';
 
   predecirProducto(datos: PrediccionRequest): Observable<PrediccionResponse> {
     return this.http.post<PrediccionResponse>(this.apiUrl, datos);

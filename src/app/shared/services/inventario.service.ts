@@ -11,7 +11,7 @@ import {
     providedIn: 'root'
 })
 export class InventarioService {
-    private readonly baseUrl = 'http://localhost:8080/api/inventario';
+    private readonly baseUrl = 'https://das-backend-poss.onrender.com/api/inventario';
 
     constructor(private http: HttpClient) { }
 

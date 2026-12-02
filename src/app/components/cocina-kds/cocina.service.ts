@@ -8,7 +8,7 @@ import { Comanda } from '../comandas/comanda.model'; // Asegúrate de ajustar la
 })
 export class CocinaService {
     // URL base de tu API en Spring Boot (ajusta el puerto o ruta si es necesario)
-    private readonly apiUrl = 'http://localhost:8080/api/comandas';
+    private readonly apiUrl = 'https://das-backend-poss.onrender.com/api/comandas';
 
     constructor(private readonly http: HttpClient) { }
 

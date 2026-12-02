@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class ReporteService {
     // Ajusta la URL base según el puerto o entorno de tu backend
-    private apiUrl = 'http://localhost:8080/api/reportes';
+    private apiUrl = 'https://das-backend-poss.onrender.com/api/reportes';
 
     constructor(private http: HttpClient) { }
 

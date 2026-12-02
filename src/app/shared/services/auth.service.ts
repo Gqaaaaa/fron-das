@@ -7,7 +7,7 @@ import { AuthResponseDTO, LoginRequestDTO, ValidarPinDTO } from '../entities/aut
     providedIn: 'root'
 })
 export class AuthService {
-    private readonly apiUrl = 'http://localhost:8080/api/auth';
+    private readonly apiUrl = 'https://das-backend-poss.onrender.com/api/auth';
     private readonly currentUserSubject = new BehaviorSubject<AuthResponseDTO | null>(null);
     public currentUser$ = this.currentUserSubject.asObservable();
 

@@ -7,7 +7,7 @@ import { Comanda } from './comanda.model';
     providedIn: 'root'
 })
 export class ComandaService {
-    private readonly apiUrl = 'http://localhost:8080/api/comandas';
+    private readonly apiUrl = 'https://das-backend-poss.onrender.com/api/comandas';
 
     constructor(private readonly http: HttpClient) { }
 

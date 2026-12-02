@@ -35,7 +35,7 @@ export interface CierreCajaDTO {
     providedIn: 'root'
 })
 export class CajaService {
-    private readonly apiUrl = 'http://localhost:8080/api/caja';
+    private readonly apiUrl = 'https://das-backend-poss.onrender.com/api/caja';
 
     constructor(private readonly http: HttpClient) { }
 

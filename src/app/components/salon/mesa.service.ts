@@ -7,7 +7,7 @@ import { Mesa } from './mesa.model';
     providedIn: 'root'
 })
 export class MesaService {
-    private apiUrl = 'http://localhost:8080/api/mesas';
+    private apiUrl = 'https://das-backend-poss.onrender.com/api/mesas';
 
     constructor(private http: HttpClient) { }
 

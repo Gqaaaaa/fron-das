@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import SockJS from 'sockjs-client';
-import Stomp from 'stompjs';
+import { Stomp } from '@stomp/stompjs';
 
 @Injectable({
     providedIn: 'root'
@@ -16,7 +16,7 @@ export class WebSocketService {
     }
 
     private initWebSocket(): void {
-        const socket = new SockJS('http://localhost:8080/ws-chilis');
+        const socket = new SockJS('https://das-backend-poss.onrender.com/ws-chilis');
         this.stompClient = Stomp.over(socket);
         this.stompClient.debug = null; // Ocultar logs de depuración en consola
 

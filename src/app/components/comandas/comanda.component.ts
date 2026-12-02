@@ -84,7 +84,7 @@ export class ComandaComponent implements OnInit, OnDestroy {
     }
 
     cargarProductosDesdeBD(): void {
-        this.http.get<any[]>('http://localhost:8080/api/productos').subscribe({
+        this.http.get<any[]>('https://das-backend-poss.onrender.com/api/productos').subscribe({
             next: (productos) => {
                 this.platillosDisponibles = productos;
                 this.cdr.detectChanges();

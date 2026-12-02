@@ -18,7 +18,7 @@ export class WebSocketService {
     private initWebSocket(): void {
         const socket = new SockJS('https://das-backend-poss.onrender.com/ws-chilis');
         this.stompClient = Stomp.over(socket);
-        this.stompClient.debug = null; // Ocultar logs de depuración en consola
+       this.stompClient.debug = () => {}; // Mantiene desactivados los logs de STOMPlogs de depuración en consola
 
         this.stompClient.connect({}, () => {
             this.connected = true;

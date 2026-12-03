@@ -1,7 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PrediccionService, PrediccionRequest, PrediccionResponse } from './prediccion.service';
+import {
+  PrediccionService,
+  PrediccionRequest,
+  PrediccionResponse
+} from './prediccion.service';
 
 @Component({
   selector: 'app-predicciones',
@@ -11,7 +15,8 @@ import { PrediccionService, PrediccionRequest, PrediccionResponse } from './pred
   styleUrls: ['./predicciones.component.css']
 })
 export class PrediccionesComponent {
-  private prediccionService = inject(PrediccionService);
+  private readonly prediccionService = inject(PrediccionService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   modo: 'carta' | 'individual' = 'carta';
 
@@ -38,20 +43,29 @@ export class PrediccionesComponent {
   cargando = false;
   mensajeError = '';
 
-  diasNombre = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+  diasNombre = [
+    'Lunes',
+    'Martes',
+    'Miércoles',
+    'Jueves',
+    'Viernes',
+    'Sábado',
+    'Domingo'
+  ];
 
   get totalPlatosEstimados(): number {
-    return this.resultados.reduce((acc, item) => acc + item.cantidad_estimada, 0);
+    return this.resultados.reduce((total, item) => total + item.cantidad_estimada, 0);
   }
 
   get platoEstrella(): PrediccionResponse | null {
-    return this.resultados.length > 0 ? this.resultados[0] : null;
+    return this.resultados[0] ?? null;
   }
 
   cambiarModo(nuevoModo: 'carta' | 'individual'): void {
     this.modo = nuevoModo;
     this.resultados = [];
     this.mensajeError = '';
+
     if (nuevoModo === 'individual' && !this.formulario.producto) {
       this.formulario.producto = this.platosDisponibles[0];
     }
@@ -69,39 +83,57 @@ export class PrediccionesComponent {
       }
 
       this.prediccionService.predecirProducto(this.formulario).subscribe({
-        next: (res) => {
-          this.resultados = [res];
+        next: (resultado) => {
+          this.resultados = [resultado];
           this.cargando = false;
+          this.cdr.markForCheck();
         },
-        error: (err) => this.manejarError(err)
+        error: (error) => this.manejarError(error)
       });
-    } else {
-      this.prediccionService.predecirTodaLaCarta(this.formulario).subscribe({
-        next: (lista) => {
-          this.resultados = [...lista].sort((a, b) => b.cantidad_estimada - a.cantidad_estimada);
-          if (lista.length > 0) {
-            this.platosDisponibles = lista.map((item) => item.producto).sort();
-          }
-          this.cargando = false;
-        },
-        error: (err) => this.manejarError(err)
-      });
+
+      return;
     }
+
+    this.prediccionService.predecirTodaLaCarta(this.formulario).subscribe({
+      next: (lista) => {
+        this.resultados = [...lista].sort(
+          (a, b) => b.cantidad_estimada - a.cantidad_estimada
+        );
+
+        if (lista.length > 0) {
+          this.platosDisponibles = lista.map((item) => item.producto).sort();
+        }
+
+        this.cargando = false;
+        this.cdr.markForCheck();
+      },
+      error: (error) => this.manejarError(error)
+    });
   }
 
   esDemandaAlta(cantidad: number): boolean {
-    if (!this.platoEstrella || this.platoEstrella.cantidad_estimada === 0) return false;
-    return cantidad >= this.platoEstrella.cantidad_estimada * 0.7;
+    const estrella = this.platoEstrella;
+
+    if (!estrella || estrella.cantidad_estimada === 0) {
+      return false;
+    }
+
+    return cantidad >= estrella.cantidad_estimada * 0.7;
   }
 
-  private manejarError(err: any): void {
-    if (err.status === 401 || err.status === 403) {
-      this.mensajeError = 'Acceso denegado (403). Verifica los permisos del endpoint /api/predicciones.';
-    } else if (err.status === 400 || err.status === 404) {
-      this.mensajeError = 'El plato seleccionado no coincide con los registros del modelo.';
+  private manejarError(error: { status?: number }): void {
+    if (error.status === 401 || error.status === 403) {
+      this.mensajeError =
+        `Acceso denegado (${error.status}). Verifica los permisos del endpoint /api/predicciones.`;
+    } else if (error.status === 400 || error.status === 404) {
+      this.mensajeError =
+        'El plato seleccionado no coincide con los registros del modelo.';
     } else {
-      this.mensajeError = 'No se pudo conectar con el servicio de IA. Verifica que Spring Boot y Python estén activos.';
+      this.mensajeError =
+        'No se pudo conectar con el servicio de IA. Verifica que Spring Boot y Python estén activos.';
     }
+
     this.cargando = false;
+    this.cdr.markForCheck();
   }
 }
